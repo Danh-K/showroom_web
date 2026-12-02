@@ -1,0 +1,214 @@
+import { MongoClient, ObjectId, type Db } from 'mongodb';
+import type { Booking, BookingStatus, Branch, Car, Post } from '@/types';
+import { SEED_BRANCHES, SEED_CARS, SEED_POSTS } from '@/lib/seed-data';
+
+declare global {
+  // eslint-disable-next-line no-var
+  var _mongoClientPromise: Promise<MongoClient> | undefined;
+}
+
+const DB_NAME = process.env.MONGODB_DB_NAME || 'dream_vehicle_vn';
+
+async function getDb(): Promise<Db | null> {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) return null;
+
+  if (!globalThis._mongoClientPromise) {
+    const client = new MongoClient(uri);
+    globalThis._mongoClientPromise = client.connect();
+  }
+
+  const client = await globalThis._mongoClientPromise;
+  return client.db(DB_NAME);
+}
+
+function serializeDoc<T extends { _id?: unknown }>(doc: T): Omit<T, '_id'> & { _id?: string } {
+  const { _id, ...rest } = doc;
+  return {
+    ...rest,
+    _id: _id ? String(_id) : undefined,
+  };
+}
+
+function buildIdFilter(id: string): Record<string, unknown> {
+  if (ObjectId.isValid(id)) {
+    return { $or: [{ _id: new ObjectId(id) }, { _id: id }] };
+  }
+  return { _id: id };
+}
+
+function serializeCar(doc: Record<string, unknown>): Car {
+  const base = serializeDoc(doc) as unknown as Car;
+  return {
+    ...base,
+    usageType: base.usageType === 'service' ? 'service' : 'personal',
+    range: base.range || 'Đang cập nhật',
+  };
+}
+
+// ---------- CARS ----------
+
+export async function getCars(featuredOnly = false): Promise<Car[]> {
+  try {
+    const db = await getDb();
+    if (!db) {
+      return featuredOnly ? SEED_CARS.filter((c) => c.isFeatured) : SEED_CARS;
+    }
+    const filter = featuredOnly ? { isFeatured: true } : {};
+    const rows = await db.collection('cars').find(filter).sort({ createdAt: -1 }).toArray();
+    if (rows.length === 0 && !featuredOnly) {
+      return SEED_CARS;
+    }
+    return rows.map((row) => serializeCar(row as Record<string, unknown>));
+  } catch {
+    return featuredOnly ? SEED_CARS.filter((c) => c.isFeatured) : SEED_CARS;
+  }
+}
+
+export async function getCarBySlug(slug: string): Promise<Car | null> {
+  try {
+    const db = await getDb();
+    if (!db) {
+      return SEED_CARS.find((c) => c.slug === slug) || null;
+    }
+    const row = await db.collection('cars').findOne({ slug });
+    if (!row) {
+      return SEED_CARS.find((c) => c.slug === slug) || null;
+    }
+    return serializeCar(row as Record<string, unknown>);
+  } catch {
+    return SEED_CARS.find((c) => c.slug === slug) || null;
+  }
+}
+
+export async function createCar(car: Omit<Car, '_id'>): Promise<Car> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error('MONGODB_URI chưa được cấu hình. Không thể lưu dữ liệu mới.');
+  }
+  const result = await db.collection('cars').insertOne(car);
+  return { ...car, _id: String(result.insertedId) };
+}
+
+export async function updateCar(id: string, data: Partial<Car>): Promise<boolean> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error('MONGODB_URI chưa được cấu hình.');
+  }
+  const { _id, ...updateFields } = data;
+  void _id;
+  const result = await db
+    .collection('cars')
+    .updateOne(buildIdFilter(id), { $set: updateFields });
+  return result.matchedCount > 0;
+}
+
+export async function deleteCar(id: string): Promise<boolean> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error('MONGODB_URI chưa được cấu hình.');
+  }
+  const result = await db.collection('cars').deleteOne(buildIdFilter(id));
+  return result.deletedCount > 0;
+}
+
+// ---------- BOOKINGS ----------
+
+export async function getBookings(): Promise<Booking[]> {
+  try {
+    const db = await getDb();
+    if (!db) return [];
+    const rows = await db.collection('bookings').find({}).sort({ createdAt: -1 }).toArray();
+    return rows.map((row) => serializeDoc(row) as unknown as Booking);
+  } catch {
+    return [];
+  }
+}
+
+export async function createBooking(booking: Omit<Booking, '_id'>): Promise<Booking> {
+  const db = await getDb();
+  if (!db) {
+    // Allow form submission to still succeed gracefully in demo mode if DB is not connected yet
+    return { ...booking, _id: `demo-${Date.now()}` };
+  }
+  const result = await db.collection('bookings').insertOne(booking);
+  return { ...booking, _id: String(result.insertedId) };
+}
+
+export async function updateBookingStatus(id: string, status: BookingStatus): Promise<boolean> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error('MONGODB_URI chưa được cấu hình.');
+  }
+  const result = await db
+    .collection('bookings')
+    .updateOne(buildIdFilter(id), { $set: { status } });
+  return result.matchedCount > 0;
+}
+
+// ---------- POSTS ----------
+
+export async function getPosts(): Promise<Post[]> {
+  try {
+    const db = await getDb();
+    if (!db) return SEED_POSTS;
+    const rows = await db.collection('posts').find({}).sort({ publishedAt: -1 }).toArray();
+    if (rows.length === 0) return SEED_POSTS;
+    return rows.map((row) => serializeDoc(row) as unknown as Post);
+  } catch {
+    return SEED_POSTS;
+  }
+}
+
+export async function getPostBySlug(slug: string): Promise<Post | null> {
+  try {
+    const db = await getDb();
+    if (!db) return SEED_POSTS.find((p) => p.slug === slug) || null;
+    const row = await db.collection('posts').findOne({ slug });
+    if (!row) return SEED_POSTS.find((p) => p.slug === slug) || null;
+    return serializeDoc(row) as unknown as Post;
+  } catch {
+    return SEED_POSTS.find((p) => p.slug === slug) || null;
+  }
+}
+
+export async function createPost(post: Omit<Post, '_id'>): Promise<Post> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error('MONGODB_URI chưa được cấu hình.');
+  }
+  const result = await db.collection('posts').insertOne(post);
+  return { ...post, _id: String(result.insertedId) };
+}
+
+export async function deletePost(id: string): Promise<boolean> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error('MONGODB_URI chưa được cấu hình.');
+  }
+  const result = await db.collection('posts').deleteOne(buildIdFilter(id));
+  return result.deletedCount > 0;
+}
+
+// ---------- BRANCHES ----------
+
+export async function getBranches(): Promise<Branch[]> {
+  try {
+    const db = await getDb();
+    if (!db) return SEED_BRANCHES;
+    const rows = await db.collection('branches').find({}).toArray();
+    if (rows.length === 0) return SEED_BRANCHES;
+    return rows.map((row) => serializeDoc(row) as unknown as Branch);
+  } catch {
+    return SEED_BRANCHES;
+  }
+}
+
+export async function createBranch(branch: Omit<Branch, '_id'>): Promise<Branch> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error('MONGODB_URI chưa được cấu hình.');
+  }
+  const result = await db.collection('branches').insertOne(branch);
+  return { ...branch, _id: String(result.insertedId) };
+}
