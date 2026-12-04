@@ -1,20 +1,21 @@
 import type { Metadata } from 'next';
 import AdminDashboardClient from '@/components/AdminDashboardClient';
 import { isAdminAuthenticated } from '@/lib/auth';
-import { getBookings, getCars, getPosts } from '@/lib/mongodb';
+import { getBookings, getCars, getPosts, getPromotions } from '@/lib/mongodb';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Quản Trị Hệ Thống | Dream Vehicle',
+  title: 'Quản Trị Hệ Thống | VinFast Phan Thịnh',
   robots: { index: false, follow: false },
 };
 
 export default async function AdminPage() {
   const authenticated = await isAdminAuthenticated();
-  const [cars, posts, bookings] = await Promise.all([
+  const [cars, posts, promotions, bookings] = await Promise.all([
     getCars(),
     getPosts(),
+    getPromotions(!authenticated),
     authenticated ? getBookings() : Promise.resolve([]),
   ]);
 
@@ -24,6 +25,7 @@ export default async function AdminPage() {
       initialCars={cars}
       initialBookings={bookings}
       initialPosts={posts}
+      initialPromotions={promotions}
     />
   );
 }

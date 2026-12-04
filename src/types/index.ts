@@ -1,12 +1,27 @@
-export type CarCategory = 'Sedan' | 'SUV' | 'Hatchback' | 'Bán tải';
+export type CarCategory =
+  | 'Sedan'
+  | 'SUV'
+  | 'Hatchback'
+  | 'Bán tải'
+  | 'Minicar'
+  | 'A-SUV'
+  | 'B-SUV'
+  | 'C-SUV'
+  | 'D-SUV'
+  | 'E-SUV'
+  | 'MPV'
+  | 'Bán tải điện'
+  | 'Xe dịch vụ'
+  | 'A-SUV dịch vụ'
+  | 'B-SUV dịch vụ'
+  | 'MPV dịch vụ'
+  | 'Van chở hàng';
 export type CarUsageType = 'personal' | 'service';
 
 export interface CarSpecs {
   engine: string;
   power: string;
-  transmission: string;
   dimensions: string;
-  fuelConsumption: string;
   seats: number;
 }
 
@@ -62,4 +77,19 @@ export interface Branch {
   hotline: string;
   workingHours: string;
   mapEmbedUrl: string;
+}
+
+export type PromotionType = 'promotion' | 'service';
+
+export interface Promotion {
+  _id?: string;
+  title: string;
+  slug: string;
+  type: PromotionType;
+  summary: string;
+  content: string;
+  thumbnail: string;
+  validUntil: string;
+  isActive: boolean;
+  createdAt: string;
 }

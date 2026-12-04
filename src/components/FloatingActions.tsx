@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import BookingForm from '@/components/BookingForm';
+import { BUSINESS_INFO } from '@/lib/business';
 import { formatVND } from '@/lib/format';
 import { SEED_BRANCHES, SEED_CARS } from '@/lib/seed-data';
 import type { Branch, Car } from '@/types';
@@ -26,14 +27,14 @@ function buildBotReply(query: string, cars: Car[]): { text: string; links?: { la
 
   if (q.includes('lái thử') || q.includes('đặt lịch') || q.includes('bảo dưỡng')) {
     return {
-      text: 'Bạn có thể đặt lịch lái thử tận nơi hoặc tại showroom Quận 7 (TP.HCM) / Cầu Giấy (Hà Nội) hoàn toàn miễn phí. Nhấn nút bên dưới để chọn mẫu xe và ngày hẹn.',
+      text: `Bạn có thể đặt lịch lái thử tại showroom ${BUSINESS_INFO.showroomAddress}. Nhấn nút bên dưới để chọn mẫu xe và ngày hẹn.`,
       links: [{ label: 'Đến trang Đặt lịch lái thử', href: '/lai-thu' }],
     };
   }
 
   if (q.includes('lăn bánh') || q.includes('trả góp') || q.includes('vay')) {
     return {
-      text: 'Dream Vehicle hỗ trợ trả góp lên tới 85% giá trị xe với lãi suất ưu đãi từ 0%. Trên từng trang chi tiết xe đều có bảng ước tính giá lăn bánh theo TP.HCM/Hà Nội (12%) và các tỉnh (10%).',
+      text: `${BUSINESS_INFO.brandName} hỗ trợ tư vấn trả góp và giá lăn bánh. Liên hệ hotline kinh doanh để nhận thông tin chi tiết.`,
       links: [{ label: 'Xem danh sách mẫu xe', href: '/mau-xe' }],
     };
   }
@@ -104,7 +105,7 @@ function buildBotReply(query: string, cars: Car[]): { text: string; links?: { la
 
   const featured = cars.slice(0, 3).map((c) => `• ${c.name} (${formatVND(c.price)})`).join('\n');
   return {
-    text: `Tôi là trợ lý AI của Dream Vehicle. Hiện showroom đang sẵn nhiều dòng xe chính hãng:\n${featured}\n\nBạn muốn tìm theo tầm giá, phân khúc (SUV/Sedan/Bán tải) hay đặt lịch lái thử?`,
+    text: `Tôi là trợ lý tư vấn của ${BUSINESS_INFO.brandName}. Showroom đang phân phối các dòng xe VinFast:\n${featured}\n\nBạn muốn tìm theo tầm giá, phân khúc hay đặt lịch lái thử?`,
     links: [
       { label: 'Khám phá bảng giá xe', href: '/mau-xe' },
       { label: 'So sánh xe', href: '/so-sanh-xe' },
@@ -124,7 +125,7 @@ export default function FloatingActions() {
     {
       id: 'welcome',
       role: 'bot',
-      text: 'Xin chào! Tôi là trợ lý AI của Dream Vehicle. Bạn cần tư vấn dòng xe, giá lăn bánh hay đặt lịch lái thử?',
+      text: `Xin chào! Tôi là trợ lý tư vấn của ${BUSINESS_INFO.brandName}. Bạn cần tư vấn dòng xe, giá lăn bánh hay đặt lịch lái thử?`,
     },
   ]);
 
@@ -202,7 +203,7 @@ export default function FloatingActions() {
                 </span>
                 <div>
                   <div className="text-sm font-bold leading-tight">Trợ Lý Tư Vấn AI</div>
-                  <div className="text-[11px] text-zinc-400">Dream Vehicle • Trực tuyến</div>
+                  <div className="text-[11px] text-zinc-400">VinFast Phan Thịnh • Trực tuyến</div>
                 </div>
               </div>
               <button
@@ -305,9 +306,22 @@ export default function FloatingActions() {
           </span>
         </button>
 
+        <a
+          href={BUSINESS_INFO.hotlineTel}
+          aria-label={`Gọi tổng đài ${BUSINESS_INFO.hotline}`}
+          className="group flex items-center gap-2.5 pl-3.5 pr-4 py-2.5 rounded-full bg-white text-[#0A0A0A] border border-[#D4D4D8] shadow-[0_10px_24px_-6px_rgba(10,10,10,0.22),inset_0_1px_0_#ffffff] hover:-translate-y-0.5 hover:border-[#0A0A0A] hover:shadow-[0_14px_28px_-6px_rgba(10,10,10,0.28)] transition-all duration-200"
+        >
+          <span className="w-7 h-7 rounded-full bg-[#0A0A0A] text-white flex items-center justify-center text-sm shrink-0">
+            ☎
+          </span>
+          <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">
+            Gọi {BUSINESS_INFO.hotline}
+          </span>
+        </a>
+
         {/* 2. Nút Chat Zalo */}
         <a
-          href="https://zalo.me/0901234567"
+          href={BUSINESS_INFO.zaloUrl}
           target="_blank"
           rel="noreferrer"
           aria-label="Chat Zalo tư vấn viên"

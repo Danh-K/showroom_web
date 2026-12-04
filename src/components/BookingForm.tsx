@@ -8,6 +8,7 @@ interface BookingFormProps {
   branches: Branch[];
   defaultType?: BookingType;
   defaultCarName?: string;
+  defaultNote?: string;
   title?: string;
 }
 
@@ -16,6 +17,7 @@ export default function BookingForm({
   branches,
   defaultType = 'test-drive',
   defaultCarName = '',
+  defaultNote = '',
   title = 'Đăng ký lịch hẹn',
 }: BookingFormProps) {
   const [form, setForm] = useState({
@@ -26,7 +28,7 @@ export default function BookingForm({
     branchName: branches[0]?.name || '',
     preferredDate: new Date().toISOString().slice(0, 10),
     type: defaultType as BookingType,
-    note: '',
+    note: defaultNote,
   });
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
@@ -152,7 +154,7 @@ export default function BookingForm({
           </label>
           <input
             type="tel"
-            placeholder="0901 234 567"
+            placeholder="0984 698 651"
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
             required

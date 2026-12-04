@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { BUSINESS_INFO } from '@/lib/business';
 import { optimizeCloudinaryUrl } from '@/lib/format';
 import { getPostBySlug } from '@/lib/mongodb';
 
@@ -14,11 +15,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getPostBySlug(slug);
   if (!post) {
-    return { title: 'Không tìm thấy bài viết | Dream Vehicle' };
+    return { title: `Không tìm thấy bài viết | ${BUSINESS_INFO.brandName}` };
   }
 
   return {
-    title: post.metaTitle || `${post.title} | Dream Vehicle`,
+    title: post.metaTitle || `${post.title} | ${BUSINESS_INFO.brandName}`,
     description: post.metaDescription || post.excerpt,
     openGraph: {
       title: post.metaTitle || post.title,

@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from 'next/font/google';
 import FloatingActions from '@/components/FloatingActions';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
+import { BUSINESS_INFO } from '@/lib/business';
 import './globals.css';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -13,9 +14,9 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Dream Vehicle | Showroom Ô Tô Chính Hãng & Dịch Vụ Lái Thử',
+  title: `${BUSINESS_INFO.brandName} | Showroom VinFast`,
   description:
-    'Hệ thống showroom phân phối ô tô chính hãng, so sánh thông số xe, đặt lịch lái thử và xưởng dịch vụ bảo dưỡng chuyên nghiệp.',
+    `${BUSINESS_INFO.showroomDescription}. Bán xe, giao xe toàn quốc tại ${BUSINESS_INFO.showroomAddress}.`,
 };
 
 export default function RootLayout({

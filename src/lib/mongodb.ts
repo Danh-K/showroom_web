@@ -1,6 +1,7 @@
 import { MongoClient, ObjectId, type Db } from 'mongodb';
-import type { Booking, BookingStatus, Branch, Car, Post } from '@/types';
+import type { Booking, BookingStatus, Branch, Car, Post, Promotion } from '@/types';
 import { SEED_BRANCHES, SEED_CARS, SEED_POSTS } from '@/lib/seed-data';
+import { BUSINESS_INFO } from '@/lib/business';
 
 declare global {
   // eslint-disable-next-line no-var
@@ -197,8 +198,22 @@ export async function getBranches(): Promise<Branch[]> {
     const db = await getDb();
     if (!db) return SEED_BRANCHES;
     const rows = await db.collection('branches').find({}).toArray();
-    if (rows.length === 0) return SEED_BRANCHES;
-    return rows.map((row) => serializeDoc(row) as unknown as Branch);
+    const officialRows = rows.filter((row) => {
+      const address = String(row.address || '').toLocaleLowerCase();
+      return address.includes('đặng thúc vịnh') && address.includes('đông thạnh');
+    });
+    if (officialRows.length === 0) return SEED_BRANCHES;
+    const branch = serializeDoc(officialRows[0]) as unknown as Branch;
+    return [
+      {
+        ...branch,
+        name: SEED_BRANCHES[0].name,
+        address: BUSINESS_INFO.showroomAddress,
+        hotline: BUSINESS_INFO.salesPhone,
+        workingHours: BUSINESS_INFO.workingHours,
+        mapEmbedUrl: BUSINESS_INFO.mapEmbedUrl,
+      },
+    ];
   } catch {
     return SEED_BRANCHES;
   }
@@ -211,4 +226,53 @@ export async function createBranch(branch: Omit<Branch, '_id'>): Promise<Branch>
   }
   const result = await db.collection('branches').insertOne(branch);
   return { ...branch, _id: String(result.insertedId) };
+}
+
+// ---------- PROMOTIONS & SERVICES ----------
+
+export async function getPromotions(activeOnly = false): Promise<Promotion[]> {
+  try {
+    const db = await getDb();
+    if (!db) return [];
+    const filter = activeOnly ? { isActive: true } : {};
+    const rows = await db.collection('promotions').find(filter).sort({ createdAt: -1 }).toArray();
+    return rows.map((row) => serializeDoc(row) as unknown as Promotion);
+  } catch {
+    return [];
+  }
+}
+
+export async function getActivePromotions(): Promise<Promotion[]> {
+  return getPromotions(true);
+}
+
+export async function createPromotion(promotion: Omit<Promotion, '_id'>): Promise<Promotion> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error('MONGODB_URI chưa được cấu hình.');
+  }
+  const result = await db.collection('promotions').insertOne(promotion);
+  return { ...promotion, _id: String(result.insertedId) };
+}
+
+export async function updatePromotion(id: string, data: Partial<Promotion>): Promise<boolean> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error('MONGODB_URI chưa được cấu hình.');
+  }
+  const { _id, ...updateFields } = data;
+  void _id;
+  const result = await db
+    .collection('promotions')
+    .updateOne(buildIdFilter(id), { $set: updateFields });
+  return result.matchedCount > 0;
+}
+
+export async function deletePromotion(id: string): Promise<boolean> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error('MONGODB_URI chưa được cấu hình.');
+  }
+  const result = await db.collection('promotions').deleteOne(buildIdFilter(id));
+  return result.deletedCount > 0;
 }

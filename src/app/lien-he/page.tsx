@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import BookingForm from '@/components/BookingForm';
+import { BUSINESS_INFO } from '@/lib/business';
 import { getBranches, getCars } from '@/lib/mongodb';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Liên Hệ Tư Vấn | Dream Vehicle',
-  description: 'Liên hệ hotline, Zalo hoặc gửi form tư vấn mua xe, trả góp và bảo dưỡng tại Dream Vehicle.',
+  title: `Liên Hệ Tư Vấn | ${BUSINESS_INFO.brandName}`,
+  description: `${BUSINESS_INFO.showroomDescription}. Liên hệ hotline, Zalo hoặc gửi yêu cầu tư vấn.`,
 };
 
 export default async function LienHePage() {
@@ -21,30 +22,52 @@ export default async function LienHePage() {
         </p>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white p-5 rounded-2xl border border-gray-200">
+          <div className="text-sm text-gray-500">Hotline Tổng đài</div>
+          <a href={BUSINESS_INFO.hotlineTel} className="text-xl font-bold text-gray-900 mt-1 block">
+            {BUSINESS_INFO.hotline}
+          </a>
+        </div>
         <div className="bg-white p-5 rounded-2xl border border-gray-200">
           <div className="text-sm text-gray-500">Hotline Kinh Doanh</div>
-          <a href="tel:0901234567" className="text-xl font-bold text-gray-900 mt-1 block">
-            0901 234 567
+          <a href={BUSINESS_INFO.salesPhoneTel} className="text-xl font-bold text-gray-900 mt-1 block">
+            {BUSINESS_INFO.salesPhone}
           </a>
         </div>
         <div className="bg-white p-5 rounded-2xl border border-gray-200">
           <div className="text-sm text-gray-500">Chat Zalo Nhanh</div>
           <a
-            href="https://zalo.me/0901234567"
+            href={BUSINESS_INFO.zaloUrl}
             target="_blank"
             rel="noreferrer"
-            className="text-xl font-bold text-blue-700 mt-1 block"
+            className="text-xl font-bold text-gray-900 mt-1 block"
           >
             Zalo Official →
           </a>
         </div>
-        <div className="bg-white p-5 rounded-2xl border border-gray-200">
+        <div className="min-w-0 bg-white p-5 rounded-2xl border border-gray-200">
           <div className="text-sm text-gray-500">Email CSKH</div>
-          <a href="mailto:sales@dreamvehicle.vn" className="text-lg font-bold text-gray-900 mt-1 block">
-            sales@dreamvehicle.vn
+          <a
+            href={`mailto:${BUSINESS_INFO.email}`}
+            className="mt-1 block break-all text-base font-bold text-gray-900"
+          >
+            {BUSINESS_INFO.email}
           </a>
         </div>
+      </div>
+
+      <div className="bg-white p-5 rounded-2xl border border-gray-200">
+        <h2 className="font-bold text-gray-900">Showroom &amp; Xưởng dịch vụ</h2>
+        <p className="text-sm text-gray-600 mt-1">{BUSINESS_INFO.showroomAddress}</p>
+        <a
+          href={BUSINESS_INFO.directionsUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-block mt-2 text-sm font-semibold text-gray-900 underline underline-offset-4"
+        >
+          Chỉ đường đến showroom →
+        </a>
       </div>
 
       <BookingForm

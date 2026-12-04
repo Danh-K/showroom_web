@@ -6,7 +6,7 @@ import { getPosts } from '@/lib/mongodb';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Cẩm Nang Mua Xe & Bảo Dưỡng | Dream Vehicle',
+  title: 'Cẩm Nang Mua Xe & Bảo Dưỡng | VinFast Phan Thịnh',
   description: 'Chia sẻ kinh nghiệm chọn mua ô tô, tính giá lăn bánh, đánh giá xe và mẹo sử dụng xe bền bỉ.',
 };
 
@@ -40,7 +40,7 @@ export default async function CamNangPage() {
               </div>
               <h2 className="font-bold text-gray-900 text-lg mb-2">{post.title}</h2>
               <p className="text-sm text-gray-600 line-clamp-3 flex-1">{post.excerpt}</p>
-              <span className="mt-4 text-sm font-semibold text-blue-700">Đọc tiếp →</span>
+              <span className="mt-4 text-sm font-semibold text-zinc-900">Đọc tiếp →</span>
             </div>
           </Link>
         ))}

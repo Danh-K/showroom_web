@@ -3,7 +3,7 @@ import { getCars, getPosts } from '@/lib/mongodb';
 
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://dreamvehicle.vn';
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://vinfasthocmon.com';
   const [cars, posts] = await Promise.all([getCars(), getPosts()]);
 
   const staticRoutes: MetadataRoute.Sitemap = [

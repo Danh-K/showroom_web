@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { BUSINESS_INFO } from '@/lib/business';
 
 export default function Footer() {
   const [formData, setFormData] = useState({
@@ -24,7 +25,7 @@ export default function Footer() {
           phone: formData.phone,
           email: formData.email,
           carName: 'Tư vấn nhanh từ Footer',
-          branchName: 'Showroom Quận 7 (TP.HCM)',
+          branchName: BUSINESS_INFO.showroomName,
           preferredDate: new Date().toISOString().slice(0, 10),
           type: 'test-drive',
           note: formData.note,
@@ -45,13 +46,19 @@ export default function Footer() {
           <h3>Liên Hệ Showroom</h3>
           <div className="contact-info">
             <p>
-              <span>📞</span> Hotline: 0901 234 567
+              <span>📞</span> Tổng đài:{' '}
+              <a href={BUSINESS_INFO.hotlineTel}>{BUSINESS_INFO.hotline}</a>
             </p>
             <p>
-              <span>📧</span> Email: sales@dreamvehicle.vn
+              <span>📞</span> Kinh doanh:{' '}
+              <a href={BUSINESS_INFO.salesPhoneTel}>{BUSINESS_INFO.salesPhone}</a>
             </p>
             <p>
-              <span>🕒</span> Giờ mở cửa: 08:00 - 19:00 (Thứ 2 - CN)
+              <span>📧</span>{' '}
+              <a href={`mailto:${BUSINESS_INFO.email}`}>{BUSINESS_INFO.email}</a>
+            </p>
+            <p>
+              <span>🕒</span> {BUSINESS_INFO.workingHours}
             </p>
           </div>
           <div className="mt-4 flex flex-wrap gap-3 text-sm text-zinc-300">
@@ -74,21 +81,28 @@ export default function Footer() {
           <h3>Địa Chỉ Showroom</h3>
           <div className="location-info">
             <p>
-              <span>📍</span> 128 Nguyễn Văn Linh, Quận 7, TP.HCM
+              <span>📍</span> {BUSINESS_INFO.showroomAddress}
             </p>
-            <p>68 Phạm Hùng, Nam Từ Liêm, Hà Nội</p>
             <div className="map-container">
               <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3920.023524614862!2d106.7168964!3d10.7326689!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752f84a83b1c0f%3A0x8c1e7e8f1c7a5f3b!2zUXXhuq1uIDcsIEjhu5MgQ2jDrSBNaW5o!5e0!3m2!1svi!2svn!4v1700000000000!5m2!1svi!2svn"
+                src={BUSINESS_INFO.mapEmbedUrl}
                 width="100%"
                 height="150"
                 style={{ border: 0, borderRadius: '10px', filter: 'grayscale(100%)' }}
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="Bản đồ Showroom Dream Vehicle"
+                title={`Bản đồ ${BUSINESS_INFO.showroomName}`}
               />
             </div>
+            <a
+              href={BUSINESS_INFO.directionsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-block mt-3 text-sm text-zinc-300 underline underline-offset-4 hover:text-white"
+            >
+              Chỉ đường đến showroom →
+            </a>
           </div>
         </div>
 
@@ -139,7 +153,17 @@ export default function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <p>&copy; {new Date().getFullYear()} Dream Vehicle Việt Nam. Bản quyền được bảo lưu.</p>
+        <div className="max-w-5xl mx-auto px-4 space-y-1">
+          <p>
+            &copy; {new Date().getFullYear()} {BUSINESS_INFO.brandName}. Bản quyền được bảo lưu.
+          </p>
+          <p>
+            Đơn vị sở hữu: {BUSINESS_INFO.legalEntity} (MST: {BUSINESS_INFO.taxCode}).
+          </p>
+          <p>Trụ sở chính: {BUSINESS_INFO.legalAddress}</p>
+          <p>Người đại diện theo pháp luật: {BUSINESS_INFO.legalRepresentative}</p>
+          <p>{BUSINESS_INFO.businessRegistration}</p>
+        </div>
       </div>
     </footer>
   );

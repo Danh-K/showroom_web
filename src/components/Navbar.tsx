@@ -22,13 +22,11 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <Link href="/" className="logo" onClick={() => setMobileOpen(false)}>
-        <span
-          className="w-7 h-7 rounded-lg bg-[#0A0A0A] text-white inline-flex items-center justify-center text-xs font-extrabold tracking-tight shadow-[0_3px_10px_rgba(10,10,10,0.28),inset_0_1px_0_rgba(255,255,255,0.22)]"
-          aria-hidden="true"
-        >
-          DV
-        </span>
-        <span>Dream Vehicle</span>
+        <img
+          src="/vinfast-phan-thinh-logo.png"
+          alt="Logo VinFast Ô tô Hóc Môn"
+          className="w-14 h-14 object-contain"
+        />
       </Link>
 
       <button

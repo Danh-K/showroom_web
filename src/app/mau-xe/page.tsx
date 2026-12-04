@@ -5,7 +5,7 @@ import { getCars } from '@/lib/mongodb';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Danh Mục Mẫu Xe | Dream Vehicle',
+  title: 'Danh Mục Mẫu Xe | VinFast Phan Thịnh',
   description: 'Khám phá toàn bộ các mẫu xe Sedan, SUV, Hatchback và Bán tải chính hãng với giá niêm yết mới nhất.',
 };
 

@@ -24,9 +24,7 @@ export default function VehicleDetailsClient({ car }: VehicleDetailsClientProps)
     { label: 'Quãng đường lên tới', value: car.range || 'Đang cập nhật' },
     { label: 'Động cơ', value: car.specs.engine },
     { label: 'Công suất', value: car.specs.power },
-    { label: 'Hộp số', value: car.specs.transmission },
     { label: 'Kích thước (DxRxC)', value: car.specs.dimensions },
-    { label: 'Tiêu hao nhiên liệu', value: car.specs.fuelConsumption },
     { label: 'Số chỗ ngồi', value: `${car.specs.seats} chỗ` },
   ];
 
@@ -73,7 +71,11 @@ export default function VehicleDetailsClient({ car }: VehicleDetailsClientProps)
                         : 'border-transparent opacity-65 hover:opacity-100'
                     }`}
                   >
-                    <img src={img} alt={`${car.name} ${idx + 1}`} className="w-20 h-14 object-cover" />
+                    <img
+                      src={img}
+                      alt={`${car.name} ${idx + 1}`}
+                      className="w-20 aspect-[16/10] object-contain p-1 bg-[#F8F9FA]"
+                    />
                   </button>
                 ))}
               </div>
@@ -141,7 +143,7 @@ export default function VehicleDetailsClient({ car }: VehicleDetailsClientProps)
             )}
 
             <div className="info-section">
-              <h3>Cam kết tại Dream Vehicle</h3>
+              <h3>Cam kết tại VinFast Phan Thịnh</h3>
               <ul className="features-list">
                 <li>Xe chính hãng, bảo hành 5 năm</li>
                 <li>Hỗ trợ trả góp tới 85% giá trị xe</li>

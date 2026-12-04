@@ -36,9 +36,7 @@ const SPEC_GROUPS: SpecGroup[] = [
     rows: [
       { label: 'Động cơ', render: (c) => c.specs.engine },
       { label: 'Công suất cực đại', render: (c) => c.specs.power },
-      { label: 'Hộp số', render: (c) => c.specs.transmission },
       { label: 'Quãng đường lên tới', render: (c) => c.range || 'Đang cập nhật' },
-      { label: 'Mức tiêu hao nhiên liệu', render: (c) => c.specs.fuelConsumption },
     ],
   },
   {
@@ -137,7 +135,7 @@ export default function CompareCarsClient({ cars }: CompareCarsClientProps) {
                         <img
                           src={optimizeCloudinaryUrl(car.thumbnail, 600)}
                           alt={car.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                          className="w-full h-full object-contain p-2"
                         />
                       </div>
                       <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[11px] font-bold uppercase tracking-wider text-zinc-700 mb-1.5">

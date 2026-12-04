@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { BUSINESS_INFO } from '@/lib/business';
 import VehicleDetailsClient from '@/components/VehicleDetailsClient';
 import { formatVND } from '@/lib/format';
 import { getCarBySlug } from '@/lib/mongodb';
@@ -14,16 +15,16 @@ export async function generateMetadata({
   const { slug } = await params;
   const car = await getCarBySlug(slug);
   if (!car) {
-    return { title: 'Không tìm thấy mẫu xe | Dream Vehicle' };
+    return { title: `Không tìm thấy mẫu xe | ${BUSINESS_INFO.brandName}` };
   }
 
   return {
-    title: `${car.name} - Giá ${formatVND(car.price)} | Dream Vehicle`,
+    title: `${car.name} - Giá ${formatVND(car.price)} | ${BUSINESS_INFO.brandName}`,
     description:
       car.description ||
       `${car.name} (${car.category}) - Động cơ ${car.specs.engine}, công suất ${car.specs.power}.`,
     openGraph: {
-      title: `${car.name} | Dream Vehicle`,
+      title: `${car.name} | ${BUSINESS_INFO.brandName}`,
       description: car.description || `Giá niêm yết ${formatVND(car.price)}`,
       images: [car.thumbnail],
     },

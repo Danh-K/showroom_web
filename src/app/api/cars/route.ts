@@ -37,9 +37,7 @@ export async function POST(request: NextRequest) {
       specs: {
         engine: body.specs?.engine || 'Đang cập nhật',
         power: body.specs?.power || 'Đang cập nhật',
-        transmission: body.specs?.transmission || 'Tự động',
         dimensions: body.specs?.dimensions || 'Đang cập nhật',
-        fuelConsumption: body.specs?.fuelConsumption || 'Đang cập nhật',
         seats: Number(body.specs?.seats) || 5,
       },
       description: body.description?.trim() || '',

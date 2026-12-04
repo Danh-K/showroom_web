@@ -2,16 +2,35 @@
 
 import { useState } from 'react';
 import { formatVND, slugify } from '@/lib/format';
-import type { Booking, Car, CarCategory, CarUsageType, Post } from '@/types';
+import type { Booking, Car, CarCategory, CarUsageType, Post, Promotion, PromotionType } from '@/types';
 
 interface AdminDashboardClientProps {
   initialAuthenticated: boolean;
   initialCars: Car[];
   initialBookings: Booking[];
   initialPosts: Post[];
+  initialPromotions: Promotion[];
 }
 
-const CATEGORIES: CarCategory[] = ['Sedan', 'SUV', 'Hatchback', 'Bán tải'];
+const CATEGORIES: CarCategory[] = [
+  'Sedan',
+  'SUV',
+  'Hatchback',
+  'Bán tải',
+  'Minicar',
+  'A-SUV',
+  'B-SUV',
+  'C-SUV',
+  'D-SUV',
+  'E-SUV',
+  'MPV',
+  'Bán tải điện',
+  'Xe dịch vụ',
+  'A-SUV dịch vụ',
+  'B-SUV dịch vụ',
+  'MPV dịch vụ',
+  'Van chở hàng',
+];
 
 const EMPTY_CAR_FORM = {
   name: '',
@@ -24,9 +43,7 @@ const EMPTY_CAR_FORM = {
   galleryText: '',
   engine: '',
   power: '',
-  transmission: 'Tự động CVT',
   dimensions: '',
-  fuelConsumption: '',
   seats: '5',
   description: '',
   isFeatured: true,
@@ -37,22 +54,35 @@ export default function AdminDashboardClient({
   initialCars,
   initialBookings,
   initialPosts,
+  initialPromotions,
 }: AdminDashboardClientProps) {
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
-  const [activeTab, setActiveTab] = useState<'cars' | 'bookings' | 'posts'>('cars');
+  const [activeTab, setActiveTab] = useState<'cars' | 'bookings' | 'posts' | 'promotions'>('cars');
   const [bookingFilter, setBookingFilter] = useState<'all' | 'pending' | 'contacted'>('all');
 
   const [cars, setCars] = useState<Car[]>(initialCars);
   const [bookings, setBookings] = useState<Booking[]>(initialBookings);
   const [posts, setPosts] = useState<Post[]>(initialPosts);
+  const [promotions, setPromotions] = useState<Promotion[]>(initialPromotions);
 
   const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState('');
   const [editingCarId, setEditingCarId] = useState<string | null>(null);
+  const [editingPromotionId, setEditingPromotionId] = useState<string | null>(null);
 
   const [carForm, setCarForm] = useState(EMPTY_CAR_FORM);
+  const [promotionForm, setPromotionForm] = useState({
+    title: '',
+    slug: '',
+    type: 'promotion' as PromotionType,
+    summary: '',
+    content: '',
+    thumbnail: '',
+    validUntil: '',
+    isActive: true,
+  });
 
   const [postForm, setPostForm] = useState({
     title: '',
@@ -79,10 +109,17 @@ export default function AdminDashboardClient({
     }
     setAuthenticated(true);
     setPassword('');
-    const bookingsRes = await fetch('/api/bookings');
+    const [bookingsRes, promotionsRes] = await Promise.all([
+      fetch('/api/bookings'),
+      fetch('/api/promotions?all=true'),
+    ]);
     if (bookingsRes.ok) {
       const data = (await bookingsRes.json()) as { bookings: Booking[] };
       setBookings(data.bookings);
+    }
+    if (promotionsRes.ok) {
+      const data = (await promotionsRes.json()) as { promotions: Promotion[] };
+      setPromotions(data.promotions);
     }
   };
 
@@ -160,6 +197,23 @@ export default function AdminDashboardClient({
     }
   };
 
+  const handlePromotionImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    setNotice('');
+    try {
+      const url = await uploadToCloudinary(file);
+      setPromotionForm((prev) => ({ ...prev, thumbnail: url }));
+      setNotice('Upload ảnh ưu đãi/dịch vụ thành công!');
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Lỗi upload ảnh');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleStartEditCar = (car: Car) => {
     if (!car._id) return;
     setEditingCarId(car._id);
@@ -174,9 +228,7 @@ export default function AdminDashboardClient({
       galleryText: (car.gallery || []).join('\n'),
       engine: car.specs.engine || '',
       power: car.specs.power || '',
-      transmission: car.specs.transmission || 'Tự động CVT',
       dimensions: car.specs.dimensions || '',
-      fuelConsumption: car.specs.fuelConsumption || '',
       seats: String(car.specs.seats || 5),
       description: car.description || '',
       isFeatured: Boolean(car.isFeatured),
@@ -210,9 +262,7 @@ export default function AdminDashboardClient({
       specs: {
         engine: carForm.engine,
         power: carForm.power,
-        transmission: carForm.transmission,
         dimensions: carForm.dimensions,
-        fuelConsumption: carForm.fuelConsumption,
         seats: Number(carForm.seats) || 5,
       },
       description: carForm.description,
@@ -319,13 +369,104 @@ export default function AdminDashboardClient({
     }
   };
 
+  const resetPromotionForm = () => {
+    setEditingPromotionId(null);
+    setPromotionForm({
+      title: '',
+      slug: '',
+      type: 'promotion',
+      summary: '',
+      content: '',
+      thumbnail: '',
+      validUntil: '',
+      isActive: true,
+    });
+  };
+
+  const handleStartEditPromotion = (promotion: Promotion) => {
+    if (!promotion._id) return;
+    setEditingPromotionId(promotion._id);
+    setPromotionForm({
+      title: promotion.title,
+      slug: promotion.slug,
+      type: promotion.type,
+      summary: promotion.summary,
+      content: promotion.content,
+      thumbnail: promotion.thumbnail,
+      validUntil: promotion.validUntil || '',
+      isActive: promotion.isActive,
+    });
+    setNotice(`Đang chỉnh sửa: ${promotion.title}`);
+  };
+
+  const handleSavePromotion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setNotice('');
+    const payload = {
+      ...promotionForm,
+      slug: promotionForm.slug || slugify(promotionForm.title),
+    };
+    const res = await fetch(
+      editingPromotionId ? `/api/promotions/${editingPromotionId}` : '/api/promotions',
+      {
+        method: editingPromotionId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+    const data = (await res.json()) as { promotion?: Promotion; error?: string };
+    if (!res.ok) {
+      setNotice(data.error || 'Không thể lưu ưu đãi/dịch vụ');
+      return;
+    }
+
+    if (editingPromotionId) {
+      setPromotions((prev) =>
+        prev.map((item) => (item._id === editingPromotionId ? { ...item, ...payload } : item))
+      );
+      setNotice('Đã cập nhật ưu đãi/dịch vụ!');
+    } else if (data.promotion) {
+      setPromotions((prev) => [data.promotion!, ...prev]);
+      setNotice('Đã thêm ưu đãi/dịch vụ mới!');
+    }
+    resetPromotionForm();
+  };
+
+  const handleTogglePromotion = async (promotion: Promotion) => {
+    if (!promotion._id) return;
+    const isActive = !promotion.isActive;
+    const res = await fetch(`/api/promotions/${promotion._id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ isActive }),
+    });
+    if (!res.ok) {
+      setNotice('Không thể thay đổi trạng thái ưu đãi/dịch vụ');
+      return;
+    }
+    setPromotions((prev) =>
+      prev.map((item) => (item._id === promotion._id ? { ...item, isActive } : item))
+    );
+  };
+
+  const handleDeletePromotion = async (id?: string) => {
+    if (!id) return;
+    const res = await fetch(`/api/promotions/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      setPromotions((prev) => prev.filter((item) => item._id !== id));
+      if (editingPromotionId === id) resetPromotionForm();
+    } else {
+      setNotice('Không thể xóa ưu đãi/dịch vụ');
+    }
+  };
+
   const filteredBookings = bookings.filter((b) =>
     bookingFilter === 'all' ? true : b.status === bookingFilter
   );
 
   if (!authenticated) {
     return (
-      <div className="max-w-md mx-auto my-16 px-4">
+      <div className="admin-dashboard max-w-md mx-auto my-16 px-4">
         <div className="surface-3d p-8 rounded-2xl">
           <span className="inline-block px-3 py-1 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[11px] font-bold uppercase tracking-widest text-zinc-600 mb-3">
             Hệ thống quản trị
@@ -373,12 +514,12 @@ export default function AdminDashboardClient({
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-10 space-y-6">
+    <div className="admin-dashboard max-w-6xl mx-auto px-4 py-10 space-y-6">
       {/* Header quản trị */}
       <div className="surface-3d rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-            Dream Vehicle Workspace
+            VinFast Phan Thịnh Workspace
           </span>
           <h1 className="text-2xl md:text-3xl font-extrabold text-[#0A0A0A] tracking-tight mt-0.5">
             Bảng Điều Khiển Quản Trị
@@ -439,6 +580,17 @@ export default function AdminDashboardClient({
           }`}
         >
           Cẩm nang ({posts.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('promotions')}
+          className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+            activeTab === 'promotions'
+              ? 'bg-[#0A0A0A] text-white shadow-[0_4px_12px_rgba(10,10,10,0.24)]'
+              : 'text-zinc-600 hover:text-[#0A0A0A] hover:bg-[#F8F9FA]'
+          }`}
+        >
+          Ưu đãi &amp; Dịch vụ ({promotions.length})
         </button>
       </div>
 
@@ -611,18 +763,6 @@ export default function AdminDashboardClient({
               </div>
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600 mb-1.5">
-                  Hộp số
-                </label>
-                <input
-                  type="text"
-                  placeholder="Tự động CVT"
-                  value={carForm.transmission}
-                  onChange={(e) => setCarForm({ ...carForm, transmission: e.target.value })}
-                  className="input-3d w-full px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600 mb-1.5">
                   Kích thước (DxRxC)
                 </label>
                 <input
@@ -630,18 +770,6 @@ export default function AdminDashboardClient({
                   placeholder="4691 x 1866 x 1691"
                   value={carForm.dimensions}
                   onChange={(e) => setCarForm({ ...carForm, dimensions: e.target.value })}
-                  className="input-3d w-full px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600 mb-1.5">
-                  Tiêu hao
-                </label>
-                <input
-                  type="text"
-                  placeholder="6.2L / 100km"
-                  value={carForm.fuelConsumption}
-                  onChange={(e) => setCarForm({ ...carForm, fuelConsumption: e.target.value })}
                   className="input-3d w-full px-3 py-2 text-sm"
                 />
               </div>
@@ -701,7 +829,7 @@ export default function AdminDashboardClient({
                   <img
                     src={car.thumbnail}
                     alt={car.name}
-                    className="w-24 h-16 object-cover rounded-xl border border-[#E4E4E7] shrink-0"
+                    className="w-24 aspect-[16/10] object-contain p-1.5 bg-[#F8F9FA] rounded-xl border border-[#E4E4E7] shrink-0"
                   />
                   <div className="min-w-0">
                     <div className="font-bold text-[#0A0A0A] truncate">{car.name}</div>
@@ -954,6 +1082,191 @@ export default function AdminDashboardClient({
                 </button>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'promotions' && (
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
+          <form
+            onSubmit={handleSavePromotion}
+            className="lg:col-span-2 surface-3d p-6 rounded-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E4E4E7]">
+              <h2 className="font-extrabold text-lg text-[#0A0A0A]">
+                {editingPromotionId ? 'Chỉnh sửa ưu đãi/dịch vụ' : 'Thêm ưu đãi/dịch vụ'}
+              </h2>
+              {editingPromotionId && (
+                <button
+                  type="button"
+                  onClick={resetPromotionForm}
+                  className="text-xs font-semibold text-zinc-600 hover:text-[#0A0A0A] underline"
+                >
+                  Hủy sửa
+                </button>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600 mb-1.5">
+                Tiêu đề *
+              </label>
+              <input
+                type="text"
+                value={promotionForm.title}
+                onChange={(e) => setPromotionForm({ ...promotionForm, title: e.target.value })}
+                required
+                className="input-3d w-full px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600 mb-1.5">
+                  Loại nội dung
+                </label>
+                <select
+                  value={promotionForm.type}
+                  onChange={(e) =>
+                    setPromotionForm({ ...promotionForm, type: e.target.value as PromotionType })
+                  }
+                  className="input-3d w-full px-3 py-2.5 text-sm"
+                >
+                  <option value="promotion">Ưu đãi</option>
+                  <option value="service">Dịch vụ</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600 mb-1.5">
+                  Hạn áp dụng
+                </label>
+                <input
+                  type="date"
+                  value={promotionForm.validUntil}
+                  onChange={(e) =>
+                    setPromotionForm({ ...promotionForm, validUntil: e.target.value })
+                  }
+                  className="input-3d w-full px-3 py-2.5 text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600 mb-1.5">
+                Mô tả ngắn *
+              </label>
+              <textarea
+                rows={2}
+                value={promotionForm.summary}
+                onChange={(e) => setPromotionForm({ ...promotionForm, summary: e.target.value })}
+                required
+                className="input-3d w-full px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600 mb-1.5">
+                Nội dung chi tiết *
+              </label>
+              <textarea
+                rows={4}
+                value={promotionForm.content}
+                onChange={(e) => setPromotionForm({ ...promotionForm, content: e.target.value })}
+                required
+                className="input-3d w-full px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div className="space-y-2 p-3.5 rounded-xl bg-[#F8F9FA] border border-[#E4E4E7]">
+              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600">
+                Ảnh đại diện (Cloudinary / URL) *
+              </label>
+              <input
+                type="url"
+                value={promotionForm.thumbnail}
+                onChange={(e) =>
+                  setPromotionForm({ ...promotionForm, thumbnail: e.target.value })
+                }
+                required
+                className="input-3d w-full px-3.5 py-2 text-sm bg-white"
+              />
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handlePromotionImageUpload}
+                disabled={uploading}
+                className="block w-full text-xs text-zinc-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-[#D4D4D8] file:bg-white file:text-xs file:font-semibold file:text-[#0A0A0A] hover:file:bg-[#0A0A0A] hover:file:text-white transition"
+              />
+            </div>
+
+            <label className="flex items-center gap-2.5 text-sm font-medium text-[#18181B] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={promotionForm.isActive}
+                onChange={(e) =>
+                  setPromotionForm({ ...promotionForm, isActive: e.target.checked })
+                }
+                className="w-4 h-4 accent-[#0A0A0A] rounded"
+              />
+              Hiển thị công khai
+            </label>
+            <button type="submit" disabled={uploading} className="btn-primary w-full py-3">
+              {editingPromotionId ? 'Cập nhật nội dung' : 'Lưu ưu đãi/dịch vụ'}
+            </button>
+          </form>
+
+          <div className="lg:col-span-3 space-y-3">
+            {promotions.map((promotion) => (
+              <div key={promotion._id || promotion.slug} className="card-3d p-4 flex gap-4">
+                <img
+                  src={promotion.thumbnail}
+                  alt={promotion.title}
+                  className="w-24 h-16 object-cover rounded-xl border border-[#E4E4E7] shrink-0"
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="font-bold text-[#0A0A0A] truncate">{promotion.title}</div>
+                  <div className="text-xs text-zinc-500 mt-0.5">
+                    {promotion.type === 'promotion' ? 'Ưu đãi' : 'Dịch vụ'}
+                    {promotion.validUntil ? ` • Hạn: ${promotion.validUntil}` : ''}
+                  </div>
+                  <div className="flex flex-wrap gap-2 mt-3">
+                    <button
+                      type="button"
+                      onClick={() => handleStartEditPromotion(promotion)}
+                      className="btn-secondary px-3 py-1.5 text-xs"
+                      disabled={!promotion._id}
+                    >
+                      Sửa
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleTogglePromotion(promotion)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                        promotion.isActive
+                          ? 'bg-[#0A0A0A] text-white border-[#0A0A0A]'
+                          : 'bg-white text-zinc-600 border-[#D4D4D8]'
+                      }`}
+                      disabled={!promotion._id}
+                    >
+                      {promotion.isActive ? 'Đang hiển thị' : 'Đã ẩn'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePromotion(promotion._id)}
+                      className="px-3 py-1.5 text-xs font-semibold text-[#0A0A0A] bg-[#F4F4F5] border border-[#D4D4D8] rounded-lg hover:bg-[#0A0A0A] hover:text-white hover:border-[#0A0A0A] transition"
+                      disabled={!promotion._id}
+                    >
+                      Xóa
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+            {promotions.length === 0 && (
+              <p className="surface-3d rounded-2xl p-8 text-sm text-zinc-500 text-center">
+                Chưa có ưu đãi hoặc dịch vụ nào.
+              </p>
+            )}
           </div>
         </div>
       )}

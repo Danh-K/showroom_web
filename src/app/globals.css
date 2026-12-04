@@ -87,6 +87,34 @@ body {
   transform: translateY(-1px);
 }
 
+.admin-dashboard input:not([type='checkbox']),
+.admin-dashboard select,
+.admin-dashboard textarea {
+  background: #F8F9FA;
+  color: #0A0A0A;
+  border: 1px solid #D4D4D8;
+  border-radius: 10px;
+  box-shadow: var(--shadow-3d-input);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.admin-dashboard input:not([type='checkbox']):hover,
+.admin-dashboard select:hover,
+.admin-dashboard textarea:hover {
+  background: #FFFFFF;
+  border-color: #A1A1AA;
+}
+
+.admin-dashboard input:not([type='checkbox']):focus,
+.admin-dashboard select:focus,
+.admin-dashboard textarea:focus {
+  outline: none;
+  background: #FFFFFF;
+  border-color: #0A0A0A;
+  box-shadow: var(--shadow-3d-input-focus);
+  transform: translateY(-1px);
+}
+
 /* Navbar (Monochrome 3D Glassmorphic) */
 .navbar {
   background: rgba(255, 255, 255, 0.88);

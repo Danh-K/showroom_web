@@ -1,4 +1,5 @@
 import type { Booking } from '@/types';
+import { BUSINESS_INFO } from '@/lib/business';
 
 /**
  * Send booking notifications via Brevo transactional email API (Edge-compatible fetch).
@@ -9,8 +10,8 @@ export async function sendBookingNotification(booking: Booking): Promise<{ sent:
     return { sent: false, reason: 'BREVO_API_KEY chưa được cấu hình' };
   }
 
-  const senderEmail = process.env.BREVO_SENDER_EMAIL || 'no-reply@dreamvehicle.vn';
-  const senderName = process.env.BREVO_SENDER_NAME || 'Dream Vehicle Showroom';
+  const senderEmail = process.env.BREVO_SENDER_EMAIL || BUSINESS_INFO.email;
+  const senderName = process.env.BREVO_SENDER_NAME || BUSINESS_INFO.brandName;
   const salesEmail = process.env.SALES_NOTIFY_EMAIL || senderEmail;
   const typeLabel = booking.type === 'service' ? 'Bảo dưỡng / Xưởng dịch vụ' : 'Đặt lịch lái thử';
 
@@ -52,7 +53,7 @@ export async function sendBookingNotification(booking: Booking): Promise<{ sent:
         body: JSON.stringify({
           sender: { email: senderEmail, name: senderName },
           to: [{ email: booking.email, name: booking.fullName }],
-          subject: `Xác nhận ${typeLabel} tại Dream Vehicle`,
+          subject: `Xác nhận ${typeLabel} tại ${BUSINESS_INFO.brandName}`,
           htmlContent: `
             <p>Xin chào <strong>${booking.fullName}</strong>,</p>
             <p>Chúng tôi đã tiếp nhận yêu cầu <strong>${typeLabel}</strong> cho mẫu xe <strong>${booking.carName}</strong> tại <strong>${booking.branchName}</strong> vào ngày <strong>${booking.preferredDate}</strong>.</p>
