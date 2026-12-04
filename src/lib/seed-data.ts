@@ -462,9 +462,9 @@ export const SEED_POSTS: Post[] = [
     slug: 'kinh-nghiem-tinh-gia-lan-banh-o-to-2026',
     excerpt:
       'Tổng hợp đầy đủ lệ phí trước bạ, phí biển số tại Hà Nội/TP.HCM và các tỉnh để bạn dự trù ngân sách chính xác.',
-    content: `## Các khoản thuế phí bắt buộc khi mua xe mới\n\nBên cạnh giá niêm yết tại showroom, người mua xe cần tính thêm:\n\n1. **Lệ phí trước bạ:** Từ 10% đến 12% tùy địa phương.\n2. **Phí cấp biển số:** 20.000.000 VNĐ tại Hà Nội và TP.HCM; 1.000.000 VNĐ tại các tỉnh thành khác.\n3. **Phí đăng kiểm & bảo trì đường bộ:** Khoảng 1.900.000 VNĐ/năm đầu.\n4. **Bảo hiểm trách nhiệm dân sự bắt buộc:** 480.700 VNĐ cho xe dưới 6 chỗ.\n\nBạn có thể sử dụng công cụ ước tính giá lăn bánh ngay trên từng trang chi tiết mẫu xe của VinFast Phan Thịnh.`,
+    content: `## Các khoản thuế phí bắt buộc khi mua xe mới\n\nBên cạnh giá niêm yết tại showroom, người mua xe cần tính thêm:\n\n1. **Lệ phí trước bạ:** Từ 10% đến 12% tùy địa phương.\n2. **Phí cấp biển số:** 20.000.000 VNĐ tại Hà Nội và TP.HCM; 1.000.000 VNĐ tại các tỉnh thành khác.\n3. **Phí đăng kiểm & bảo trì đường bộ:** Khoảng 1.900.000 VNĐ/năm đầu.\n4. **Bảo hiểm trách nhiệm dân sự bắt buộc:** 480.700 VNĐ cho xe dưới 6 chỗ.\n\nBạn có thể sử dụng công cụ ước tính giá lăn bánh ngay trên từng trang chi tiết mẫu xe của VinFast OTC Hóc Môn.`,
     coverImage: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1000&fit=crop&auto=format&q=80',
-    metaTitle: 'Cách tính giá lăn bánh ô tô mới chuẩn 2026 | VinFast Phan Thịnh',
+    metaTitle: 'Cách tính giá lăn bánh ô tô mới chuẩn 2026 | VinFast OTC Hóc Môn',
     metaDescription:
       'Hướng dẫn chi tiết công thức tính giá lăn bánh ô tô tại TP.HCM, Hà Nội và các tỉnh thành mới nhất.',
     publishedAt: '2026-11-10T09:00:00Z',
@@ -475,9 +475,9 @@ export const SEED_POSTS: Post[] = [
     slug: 'nen-chon-sedan-hay-suv-cho-gia-dinh',
     excerpt:
       'Phân tích ưu nhược điểm về khoảng sáng gầm, độ êm ái, mức tiêu hao nhiên liệu và chi phí bảo dưỡng.',
-    content: `## So sánh thực tế Sedan và SUV\n\n- **Sedan:** Trọng tâm thấp, ổn định ở tốc độ cao, tiết kiệm nhiên liệu và khoang hành lý tách biệt.\n- **SUV:** Gầm cao dễ leo lề và đi đường ngập nước, tầm quan sát thoáng và không gian trần xe rộng rãi.\n\nHãy đặt lịch lái thử cả hai phân khúc tại showroom VinFast Phan Thịnh để trực tiếp cảm nhận trước khi quyết định.`,
+    content: `## So sánh thực tế Sedan và SUV\n\n- **Sedan:** Trọng tâm thấp, ổn định ở tốc độ cao, tiết kiệm nhiên liệu và khoang hành lý tách biệt.\n- **SUV:** Gầm cao dễ leo lề và đi đường ngập nước, tầm quan sát thoáng và không gian trần xe rộng rãi.\n\nHãy đặt lịch lái thử cả hai phân khúc tại showroom VinFast OTC Hóc Môn để trực tiếp cảm nhận trước khi quyết định.`,
     coverImage: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=1000&fit=crop&auto=format&q=80',
-    metaTitle: 'Nên chọn Sedan hay SUV cho gia đình? | Cẩm nang VinFast Phan Thịnh',
+    metaTitle: 'Nên chọn Sedan hay SUV cho gia đình? | Cẩm nang VinFast OTC Hóc Môn',
     metaDescription:
       'So sánh chi tiết Sedan và SUV về vận hành, chi phí sử dụng và trải nghiệm thực tế cho gia đình Việt.',
     publishedAt: '2026-11-05T09:00:00Z',
@@ -487,7 +487,7 @@ export const SEED_POSTS: Post[] = [
 export const SEED_BRANCHES: Branch[] = [
   {
     _id: 'branch-1',
-    name: 'Showroom & Xưởng Dịch Vụ VinFast Phan Thịnh',
+    name: 'Showroom & Xưởng Dịch Vụ VinFast OTC Hóc Môn',
     address: BUSINESS_INFO.showroomAddress,
     hotline: BUSINESS_INFO.salesPhone,
     workingHours: BUSINESS_INFO.workingHours,

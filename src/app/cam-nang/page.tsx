@@ -6,7 +6,7 @@ import { getPosts } from '@/lib/mongodb';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Cẩm Nang Mua Xe & Bảo Dưỡng | VinFast Phan Thịnh',
+  title: 'Cẩm Nang Mua Xe & Bảo Dưỡng | VinFast OTC Hóc Môn',
   description: 'Chia sẻ kinh nghiệm chọn mua ô tô, tính giá lăn bánh, đánh giá xe và mẹo sử dụng xe bền bỉ.',
 };
 

@@ -155,7 +155,14 @@ export default function Footer() {
       <div className="footer-bottom">
         <div className="max-w-5xl mx-auto px-4 space-y-1">
           <p>
-            &copy; {new Date().getFullYear()} {BUSINESS_INFO.brandName}. Bản quyền được bảo lưu.
+            © 2026 {BUSINESS_INFO.brandName} - Đại lý 3S. Đại lý ủy quyền VinFast.
+          </p>
+          <p>
+            {BUSINESS_INFO.brandName} - Đại lý 3S là đại lý ủy quyền của VinFast. Đây không phải là
+            website chính thức của VinFast. Trang chính thức của hãng:{' '}
+            <a href="https://vinfastauto.com/vn_vi" target="_blank" rel="noreferrer">
+              https://vinfastauto.com/vn_vi
+            </a>
           </p>
           <p>
             Đơn vị sở hữu: {BUSINESS_INFO.legalEntity} (MST: {BUSINESS_INFO.taxCode}).

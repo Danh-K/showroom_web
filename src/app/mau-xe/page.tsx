@@ -5,7 +5,7 @@ import { getCars } from '@/lib/mongodb';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Danh Mục Mẫu Xe | VinFast Phan Thịnh',
+  title: 'Danh Mục Mẫu Xe | VinFast OTC Hóc Môn',
   description: 'Khám phá toàn bộ các mẫu xe Sedan, SUV, Hatchback và Bán tải chính hãng với giá niêm yết mới nhất.',
 };
 

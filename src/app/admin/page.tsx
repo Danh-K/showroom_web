@@ -6,7 +6,7 @@ import { getBookings, getCars, getPosts, getPromotions } from '@/lib/mongodb';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Quản Trị Hệ Thống | VinFast Phan Thịnh',
+  title: 'Quản Trị Hệ Thống | VinFast OTC Hóc Môn',
   robots: { index: false, follow: false },
 };
 

@@ -203,7 +203,7 @@ export default function FloatingActions() {
                 </span>
                 <div>
                   <div className="text-sm font-bold leading-tight">Trợ Lý Tư Vấn AI</div>
-                  <div className="text-[11px] text-zinc-400">VinFast Phan Thịnh • Trực tuyến</div>
+                  <div className="text-[11px] text-zinc-400">VinFast OTC Hóc Môn • Trực tuyến</div>
                 </div>
               </div>
               <button
@@ -307,15 +307,15 @@ export default function FloatingActions() {
         </button>
 
         <a
-          href={BUSINESS_INFO.hotlineTel}
-          aria-label={`Gọi tổng đài ${BUSINESS_INFO.hotline}`}
+          href={BUSINESS_INFO.salesPhoneTel}
+          aria-label={`Gọi ${BUSINESS_INFO.salesPhone}`}
           className="group flex items-center gap-2.5 pl-3.5 pr-4 py-2.5 rounded-full bg-white text-[#0A0A0A] border border-[#D4D4D8] shadow-[0_10px_24px_-6px_rgba(10,10,10,0.22),inset_0_1px_0_#ffffff] hover:-translate-y-0.5 hover:border-[#0A0A0A] hover:shadow-[0_14px_28px_-6px_rgba(10,10,10,0.28)] transition-all duration-200"
         >
           <span className="w-7 h-7 rounded-full bg-[#0A0A0A] text-white flex items-center justify-center text-sm shrink-0">
             ☎
           </span>
           <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">
-            Gọi {BUSINESS_INFO.hotline}
+            Gọi {BUSINESS_INFO.salesPhone}
           </span>
         </a>
 

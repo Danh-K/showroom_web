@@ -20,7 +20,7 @@ export default async function XuongDichVuPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10 space-y-10">
       <header>
-        <h1 className="text-3xl font-bold text-gray-900">Showroom &amp; Xưởng Dịch Vụ VinFast Phan Thịnh</h1>
+        <h1 className="text-3xl font-bold text-gray-900">Showroom &amp; Xưởng Dịch Vụ VinFast OTC Hóc Môn</h1>
         <p className="text-gray-600 mt-1">
           {BUSINESS_INFO.showroomDescription}. Bán xe, giao xe toàn quốc.
         </p>
@@ -30,7 +30,7 @@ export default async function XuongDichVuPage() {
         <section className="space-y-4">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">Ưu đãi &amp; Dịch vụ hậu mãi</h2>
-            <p className="text-gray-600 mt-1">Thông tin đang được áp dụng tại VinFast Phan Thịnh.</p>
+            <p className="text-gray-600 mt-1">Thông tin đang được áp dụng tại VinFast OTC Hóc Môn.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {promotions.map((item) => (

@@ -519,7 +519,7 @@ export default function AdminDashboardClient({
       <div className="surface-3d rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-            VinFast Phan Thịnh Workspace
+            VinFast OTC Hóc Môn Workspace
           </span>
           <h1 className="text-2xl md:text-3xl font-extrabold text-[#0A0A0A] tracking-tight mt-0.5">
             Bảng Điều Khiển Quản Trị

@@ -143,7 +143,7 @@ export default function VehicleDetailsClient({ car }: VehicleDetailsClientProps)
             )}
 
             <div className="info-section">
-              <h3>Cam kết tại VinFast Phan Thịnh</h3>
+              <h3>Cam kết tại VinFast OTC Hóc Môn</h3>
               <ul className="features-list">
                 <li>Xe chính hãng, bảo hành 5 năm</li>
                 <li>Hỗ trợ trả góp tới 85% giá trị xe</li>

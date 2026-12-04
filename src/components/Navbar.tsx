@@ -12,7 +12,6 @@ const NAV_ITEMS = [
   { href: '/xuong-dich-vu', label: 'Xưởng dịch vụ' },
   { href: '/cam-nang', label: 'Cẩm nang' },
   { href: '/lien-he', label: 'Liên hệ' },
-  { href: '/admin', label: 'Quản trị' },
 ];
 
 export default function Navbar() {
@@ -23,7 +22,7 @@ export default function Navbar() {
     <header className="navbar">
       <Link href="/" className="logo" onClick={() => setMobileOpen(false)}>
         <img
-          src="/vinfast-phan-thinh-logo.png"
+          src="/vinfast-otc-hoc-mon-logo.png"
           alt="Logo VinFast Ô tô Hóc Môn"
           className="w-14 h-14 object-contain"
         />

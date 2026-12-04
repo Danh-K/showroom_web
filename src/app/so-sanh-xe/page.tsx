@@ -5,7 +5,7 @@ import { getCars } from '@/lib/mongodb';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'So Sánh Thông Số Xe | VinFast Phan Thịnh',
+  title: 'So Sánh Thông Số Xe | VinFast OTC Hóc Môn',
   description: 'Đối chiếu trực tiếp giá bán, động cơ, công suất, hộp số và kích thước của 2-3 mẫu xe.',
 };
 

@@ -17,6 +17,11 @@ export const metadata: Metadata = {
   title: `${BUSINESS_INFO.brandName} | Showroom VinFast`,
   description:
     `${BUSINESS_INFO.showroomDescription}. Bán xe, giao xe toàn quốc tại ${BUSINESS_INFO.showroomAddress}.`,
+  icons: {
+    icon: '/vinfast-otc-hoc-mon-logo.png',
+    shortcut: '/vinfast-otc-hoc-mon-logo.png',
+    apple: '/vinfast-otc-hoc-mon-logo.png',
+  },
 };
 
 export default function RootLayout({

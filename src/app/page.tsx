@@ -26,7 +26,7 @@ export default async function HomePage() {
 
         <div className="hero-content">
           <span className="inline-block px-4 py-1.5 rounded-full bg-white/10 border border-white/25 text-zinc-100 text-xs md:text-sm font-semibold uppercase tracking-widest mb-5 backdrop-blur-md shadow-[0_4px_16px_rgba(0,0,0,0.3)]">
-            Showroom VinFast Phan Thịnh
+            VINFAST OTC HÓC MÔN
           </span>
           <h1>Tìm Chiếc Xe Mơ Ước Của Bạn</h1>
           <p className="max-w-2xl mx-auto">
