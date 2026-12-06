@@ -14,7 +14,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = (await request.json()) as { password?: string };
-    const expectedPassword = process.env.ADMIN_PASSWORD || 'admin123';
+    const expectedPassword = process.env.ADMIN_PASSWORD || 'Admin2007@';
 
     if (!body.password || body.password !== expectedPassword) {
       return NextResponse.json({ error: 'Mật khẩu quản trị không đúng' }, { status: 401 });

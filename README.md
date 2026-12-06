@@ -34,7 +34,7 @@ Experience the website: **[Dream Vehicle Website](https://mahimapaseda.github.io
 - 🎨 Responsive design showcase
 
 ### Demo Credentials
-- **Admin**: `admin@dreamvehicle.com` / `admin123`
+- **Admin**: mật khẩu được cấu hình qua biến môi trường `ADMIN_PASSWORD`
 - **Customer**: `customer@dreamvehicle.com` / `customer123`
 
 ## 🛠️ Technology Stack
