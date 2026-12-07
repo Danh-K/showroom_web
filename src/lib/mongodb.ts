@@ -98,9 +98,30 @@ export async function updateCar(id: string, data: Partial<Car>): Promise<boolean
   }
   const { _id, ...updateFields } = data;
   void _id;
-  const result = await db
-    .collection('cars')
-    .updateOne(buildIdFilter(id), { $set: updateFields });
+  const cars = db.collection('cars');
+  let result = await cars.updateOne(buildIdFilter(id), { $set: updateFields });
+  if (result.matchedCount > 0) return true;
+
+  if (!SEED_CARS.some((car) => car._id === id) || (await cars.countDocuments()) > 0) {
+    return false;
+  }
+
+  await cars.bulkWrite(
+    SEED_CARS.map((car) => {
+      if (!car._id) {
+        throw new Error('Xe mẫu thiếu mã định danh.');
+      }
+      return {
+        updateOne: {
+          filter: buildIdFilter(car._id),
+          update: { $setOnInsert: car },
+          upsert: true,
+        },
+      };
+    })
+  );
+
+  result = await cars.updateOne(buildIdFilter(id), { $set: updateFields });
   return result.matchedCount > 0;
 }
 
