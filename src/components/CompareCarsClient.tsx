@@ -223,7 +223,9 @@ export default function CompareCarsClient({ cars }: CompareCarsClientProps) {
                             key={`cell-${slot}-${row.label}`}
                             className="px-6 py-4 text-sm font-medium text-[#0A0A0A] border-l border-[#E4E4E7] align-middle leading-relaxed"
                           >
-                            {value !== undefined ? (
+                            {!car ? (
+                              <span className="select-none text-zinc-300">—</span>
+                            ) : value !== undefined ? (
                               value
                             ) : (
                               <span
