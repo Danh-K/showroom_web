@@ -29,6 +29,7 @@ const CATEGORIES: CarCategory[] = [
   'A-SUV dịch vụ',
   'B-SUV dịch vụ',
   'MPV dịch vụ',
+  'Minicar dịch vụ',
   'Van chở hàng',
 ];
 
@@ -68,6 +69,7 @@ export default function AdminDashboardClient({
   const [promotions, setPromotions] = useState<Promotion[]>(initialPromotions);
 
   const [uploading, setUploading] = useState(false);
+  const [replacingCars, setReplacingCars] = useState(false);
   const [notice, setNotice] = useState('');
   const [editingCarId, setEditingCarId] = useState<string | null>(null);
   const [editingPromotionId, setEditingPromotionId] = useState<string | null>(null);
@@ -240,6 +242,37 @@ export default function AdminDashboardClient({
     setEditingCarId(null);
     setCarForm(EMPTY_CAR_FORM);
     setNotice('');
+  };
+
+  const handleReplaceCarsWithSeed = async () => {
+    const confirmed = window.confirm(
+      'Thao tác này sẽ xóa toàn bộ xe đang lưu và thay bằng 17 mẫu xe trong seed-data. Bạn có muốn tiếp tục không?'
+    );
+    if (!confirmed) return;
+
+    setReplacingCars(true);
+    setNotice('');
+    try {
+      const response = await fetch('/api/admin/seed-cars', { method: 'POST' });
+      const result = (await response.json()) as { replacedCount?: number; error?: string };
+      if (!response.ok) {
+        throw new Error(result.error || 'Không thể cập nhật danh sách xe');
+      }
+
+      const carsResponse = await fetch('/api/cars');
+      if (!carsResponse.ok) {
+        setNotice(`Đã thay ${result.replacedCount || 0} mẫu xe. Vui lòng tải lại trang.`);
+        return;
+      }
+
+      const data = (await carsResponse.json()) as { cars: Car[] };
+      setCars(data.cars);
+      setNotice(`Đã thay toàn bộ danh sách bằng ${result.replacedCount || 0} mẫu xe mới.`);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Lỗi cập nhật danh sách xe');
+    } finally {
+      setReplacingCars(false);
+    }
   };
 
   const handleSaveCar = async (e: React.FormEvent) => {
@@ -820,6 +853,19 @@ export default function AdminDashboardClient({
           </form>
 
           <div className="lg:col-span-3 space-y-3">
+            <div className="card-3d flex flex-wrap items-center justify-between gap-3 p-4">
+              <p className="text-sm text-zinc-700">
+                Đồng bộ lại toàn bộ danh sách bằng dữ liệu seed VinFast.
+              </p>
+              <button
+                type="button"
+                onClick={handleReplaceCarsWithSeed}
+                disabled={replacingCars}
+                className="btn-secondary px-3 py-1.5 text-xs"
+              >
+                {replacingCars ? 'Đang thay danh sách...' : 'Thay toàn bộ bằng seed'}
+              </button>
+            </div>
             {cars.map((car) => (
               <div
                 key={car.slug}

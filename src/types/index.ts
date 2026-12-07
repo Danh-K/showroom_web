@@ -1,3 +1,5 @@
+import type { Vehicle } from '@/lib/vehicle-seed-data';
+
 export type CarCategory =
   | 'Sedan'
   | 'SUV'
@@ -15,6 +17,7 @@ export type CarCategory =
   | 'A-SUV dịch vụ'
   | 'B-SUV dịch vụ'
   | 'MPV dịch vụ'
+  | 'Minicar dịch vụ'
   | 'Van chở hàng';
 export type CarUsageType = 'personal' | 'service';
 
@@ -36,6 +39,7 @@ export interface Car {
   thumbnail: string;
   gallery: string[];
   specs: CarSpecs;
+  vehicleData?: Vehicle;
   description?: string;
   isFeatured: boolean;
   createdAt: string;

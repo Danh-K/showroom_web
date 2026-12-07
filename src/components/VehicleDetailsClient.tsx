@@ -10,8 +10,32 @@ interface VehicleDetailsClientProps {
 }
 
 export default function VehicleDetailsClient({ car }: VehicleDetailsClientProps) {
-  const images = (car.gallery && car.gallery.length > 0 ? car.gallery : [car.thumbnail]).map(
-    (img) => optimizeCloudinaryUrl(img, 1200)
+  const vehicleData = car.vehicleData;
+  const sourceGallery =
+    vehicleData?.gallery.length
+      ? vehicleData.gallery
+      : (car.gallery.length > 0 ? car.gallery : [car.thumbnail]).map((url) => ({
+          url,
+          alt: car.name,
+        }));
+  const colorRenders = (vehicleData?.colors || []).flatMap((color) =>
+    Object.entries(color.imageByVariantCode).map(([variantCode, url]) => ({
+      url,
+      alt: `${car.name} màu ${color.name} - ${variantCode}`,
+    }))
+  );
+  const gallery = [
+    ...sourceGallery,
+    ...colorRenders.filter(
+      (render) => !sourceGallery.some((image) => image.url === render.url)
+    ),
+  ];
+  const images = gallery.map((image) => optimizeCloudinaryUrl(image.url, 1200));
+  const variants = vehicleData?.variants || [];
+  const colors = vehicleData?.colors || [];
+  const technicalSpecifications = Object.entries(vehicleData?.specifications || {});
+  const specificationVariants = Array.from(
+    new Set(technicalSpecifications.flatMap(([, values]) => Object.keys(values)))
   );
   const [activeIndex, setActiveIndex] = useState(0);
   const [region, setRegion] = useState<'hcm-hn' | 'province'>('hcm-hn');
@@ -56,7 +80,7 @@ export default function VehicleDetailsClient({ car }: VehicleDetailsClientProps)
         <div className="vehicle-content">
           <div className="vehicle-gallery">
             <div className="main-image">
-              <img src={images[activeIndex]} alt={car.name} />
+              <img src={images[activeIndex]} alt={gallery[activeIndex]?.alt || car.name} />
             </div>
             {images.length > 1 && (
               <div className="image-thumbnails flex gap-2 overflow-x-auto mt-3">
@@ -73,7 +97,7 @@ export default function VehicleDetailsClient({ car }: VehicleDetailsClientProps)
                   >
                     <img
                       src={img}
-                      alt={`${car.name} ${idx + 1}`}
+                      alt={gallery[idx]?.alt || `${car.name} ${idx + 1}`}
                       className="w-20 aspect-[16/10] object-contain p-1 bg-[#F8F9FA]"
                     />
                   </button>
@@ -123,6 +147,93 @@ export default function VehicleDetailsClient({ car }: VehicleDetailsClientProps)
           </div>
 
           <div className="vehicle-info">
+            {variants.length > 0 && (
+              <div className="info-section">
+                <h3>Phiên bản và giá</h3>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {variants.map((variant) => (
+                    <div
+                      key={variant.code || variant.name}
+                      className="rounded-xl border border-[#E4E4E7] bg-white p-4"
+                    >
+                      <p className="font-bold text-[#0A0A0A]">{variant.name}</p>
+                      <p className="mt-1 text-sm font-semibold">{formatVND(variant.priceVnd)}</p>
+                      {variant.code && (
+                        <p className="mt-1 text-xs text-zinc-600">Mã phiên bản: {variant.code}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {colors.length > 0 && (
+              <div className="info-section">
+                <h3>Màu sắc</h3>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {colors.map((color) => (
+                    <div
+                      key={color.code}
+                      className="flex items-center gap-3 rounded-xl border border-[#E4E4E7] bg-white p-3"
+                    >
+                      <span
+                        className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-zinc-300"
+                        style={{ backgroundColor: color.hex || '#E4E4E7' }}
+                        aria-label={color.name}
+                      >
+                        {color.roofHex && (
+                          <span
+                            className="absolute inset-x-0 top-0 h-2"
+                            style={{ backgroundColor: color.roofHex }}
+                          />
+                        )}
+                      </span>
+                      <div>
+                        <p className="text-sm font-semibold">{color.name}</p>
+                        <p className="text-xs text-zinc-600">
+                          {color.extraPriceVnd > 0
+                            ? `Phụ phí ${formatVND(color.extraPriceVnd)}`
+                            : 'Không phụ phí'}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {technicalSpecifications.length > 0 && (
+              <div className="info-section">
+                <h3>Thông số kỹ thuật theo phiên bản</h3>
+                <div className="overflow-x-auto rounded-xl border border-[#E4E4E7]">
+                  <table className="min-w-full text-left text-sm">
+                    <thead className="bg-[#F8F9FA]">
+                      <tr>
+                        <th className="px-3 py-2 font-semibold">Thông số</th>
+                        {specificationVariants.map((variant) => (
+                          <th key={variant} className="px-3 py-2 font-semibold">
+                            {variant}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {technicalSpecifications.map(([label, values]) => (
+                        <tr key={label} className="border-t border-[#E4E4E7]">
+                          <th className="px-3 py-2 font-medium">{label}</th>
+                          {specificationVariants.map((variant) => (
+                            <td key={variant} className="px-3 py-2">
+                              {values[variant] || '—'}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
             <div className="info-section">
               <h3>Thông số kỹ thuật</h3>
               <div className="specs-grid">
@@ -141,6 +252,25 @@ export default function VehicleDetailsClient({ car }: VehicleDetailsClientProps)
                 <p className="vehicle-description">{car.description}</p>
               </div>
             )}
+
+            {vehicleData?.dataNotes.length ? (
+              <details className="info-section">
+                <summary className="cursor-pointer font-bold">Ghi chú dữ liệu</summary>
+                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-zinc-700">
+                  {vehicleData.dataNotes.map((note) => (
+                    <li key={note}>{note}</li>
+                  ))}
+                </ul>
+                <a
+                  href={vehicleData.detailUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-3 inline-block text-sm underline"
+                >
+                  Xem trang nguồn
+                </a>
+              </details>
+            ) : null}
 
             <div className="info-section">
               <h3>Cam kết tại VinFast OTC Hóc Môn</h3>

@@ -91,6 +91,35 @@ export async function createCar(car: Omit<Car, '_id'>): Promise<Car> {
   return { ...car, _id: String(result.insertedId) };
 }
 
+export async function replaceCarsWithSeedData(): Promise<number> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error('MONGODB_URI chưa được cấu hình. Không thể thay thế danh sách xe.');
+  }
+
+  const cars = SEED_CARS.map(({ _id, ...car }) => car);
+  const slugs = cars.map((car) => car.slug);
+  if (new Set(slugs).size !== cars.length) {
+    throw new Error('Dữ liệu seed có slug xe bị trùng.');
+  }
+
+  const carCollection = db.collection('cars');
+  await carCollection.bulkWrite(
+    cars.map((car) => ({
+      replaceOne: {
+        filter: { slug: car.slug },
+        replacement: car,
+        upsert: true,
+      },
+    }))
+  );
+  await carCollection.deleteMany({
+    slug: { $nin: slugs },
+  });
+
+  return cars.length;
+}
+
 export async function updateCar(id: string, data: Partial<Car>): Promise<boolean> {
   const db = await getDb();
   if (!db) {

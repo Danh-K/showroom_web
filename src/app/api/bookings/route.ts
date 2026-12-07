@@ -38,12 +38,19 @@ export async function POST(request: NextRequest) {
 
     const created = await createBooking(bookingData);
     const emailResult = await sendBookingNotification(created);
+    if (!emailResult.sent) {
+      console.error('[bookings] Notification email failed:', emailResult.reason);
+    }
 
     return NextResponse.json(
       { booking: created, emailSent: emailResult.sent },
       { status: 201 }
     );
   } catch (error) {
+    console.error(
+      '[bookings] Request failed:',
+      error instanceof Error ? error.message : 'Unknown error'
+    );
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Không thể đặt lịch' },
       { status: 500 }
