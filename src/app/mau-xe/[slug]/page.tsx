@@ -42,5 +42,5 @@ export default async function MauXeDetailPage({
     notFound();
   }
 
-  return <VehicleDetailsClient car={car} />;
+  return <VehicleDetailsClient key={car.slug} car={car} />;
 }

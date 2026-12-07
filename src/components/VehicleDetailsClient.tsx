@@ -22,10 +22,19 @@ export default function VehicleDetailsClient({ car }: VehicleDetailsClientProps)
     Object.entries(color.imageByVariantCode).map(([variantCode, url]) => ({
       url,
       alt: `${car.name} màu ${color.name} - ${variantCode}`,
+      variantCode,
+      colorCode: color.code,
     }))
   );
   const gallery = [
-    ...sourceGallery,
+    ...sourceGallery.map((image) => {
+      const render = colorRenders.find((item) => item.url === image.url);
+      return {
+        ...image,
+        variantCode: render?.variantCode,
+        colorCode: render?.colorCode,
+      };
+    }),
     ...colorRenders.filter(
       (render) => !sourceGallery.some((image) => image.url === render.url)
     ),
@@ -37,10 +46,48 @@ export default function VehicleDetailsClient({ car }: VehicleDetailsClientProps)
   const specificationVariants = Array.from(
     new Set(technicalSpecifications.flatMap(([, values]) => Object.keys(values)))
   );
-  const [activeIndex, setActiveIndex] = useState(0);
+  const findGalleryIndex = (variantName: string, colorCode: string): number | undefined => {
+    const variant = variants.find((item) => item.name === variantName);
+    const color = colors.find((item) => item.code === colorCode);
+    const imageUrl = variant?.code ? color?.imageByVariantCode[variant.code] : undefined;
+    if (!imageUrl) return undefined;
+    const index = gallery.findIndex((image) => image.url === imageUrl);
+    return index >= 0 ? index : undefined;
+  };
+  const [selectedVariantName, setSelectedVariantName] = useState(variants[0]?.name || '');
+  const [selectedColorCode, setSelectedColorCode] = useState(colors[0]?.code || '');
+  const [activeIndex, setActiveIndex] = useState(
+    () => findGalleryIndex(variants[0]?.name || '', colors[0]?.code || '') ?? 0
+  );
   const [region, setRegion] = useState<'hcm-hn' | 'province'>('hcm-hn');
+  const selectedVariant = variants.find((variant) => variant.name === selectedVariantName);
+  const selectedColor = colors.find((color) => color.code === selectedColorCode);
+  const selectedPrice =
+    (selectedVariant?.priceVnd ?? car.price) + (selectedColor?.extraPriceVnd || 0);
 
-  const rolling = estimateRollingPrice(car.price, region);
+  const rolling = estimateRollingPrice(selectedPrice, region);
+
+  const updateVariant = (variantName: string) => {
+    setSelectedVariantName(variantName);
+    const imageIndex = findGalleryIndex(variantName, selectedColorCode);
+    if (imageIndex !== undefined) setActiveIndex(imageIndex);
+  };
+
+  const updateColor = (colorCode: string) => {
+    setSelectedColorCode(colorCode);
+    const imageIndex = findGalleryIndex(selectedVariantName, colorCode);
+    if (imageIndex !== undefined) setActiveIndex(imageIndex);
+  };
+
+  const selectGalleryImage = (index: number) => {
+    const image = gallery[index];
+    if (image.variantCode) {
+      const variant = variants.find((item) => item.code === image.variantCode);
+      if (variant) setSelectedVariantName(variant.name);
+    }
+    if (image.colorCode) setSelectedColorCode(image.colorCode);
+    setActiveIndex(index);
+  };
 
   const specRows = [
     { label: 'Phân khúc', value: car.category },
@@ -69,11 +116,15 @@ export default function VehicleDetailsClient({ car }: VehicleDetailsClientProps)
             <div className="vehicle-meta">
               <span className="vehicle-type">{car.category}</span>
               <span className="vehicle-status">Sẵn xe giao ngay</span>
+              {selectedVariant && <span>{selectedVariant.name}</span>}
+              {selectedColor && <span>{selectedColor.name}</span>}
             </div>
           </div>
           <div className="vehicle-price">
-            <span className="price-label">Giá niêm yết</span>
-            <span className="price-value text-[#0A0A0A]">{formatVND(car.price)}</span>
+            <span className="price-label">
+              {selectedVariant ? 'Giá theo phiên bản và màu' : 'Giá niêm yết'}
+            </span>
+            <span className="price-value text-[#0A0A0A]">{formatVND(selectedPrice)}</span>
           </div>
         </div>
 
@@ -88,7 +139,7 @@ export default function VehicleDetailsClient({ car }: VehicleDetailsClientProps)
                   <button
                     type="button"
                     key={`${img}-${idx}`}
-                    onClick={() => setActiveIndex(idx)}
+                    onClick={() => selectGalleryImage(idx)}
                     className={`rounded-lg overflow-hidden border-2 shrink-0 transition ${
                       activeIndex === idx
                         ? 'border-[#0A0A0A] shadow-sm'
@@ -152,16 +203,23 @@ export default function VehicleDetailsClient({ car }: VehicleDetailsClientProps)
                 <h3>Phiên bản và giá</h3>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {variants.map((variant) => (
-                    <div
+                    <button
+                      type="button"
                       key={variant.code || variant.name}
-                      className="rounded-xl border border-[#E4E4E7] bg-white p-4"
+                      onClick={() => updateVariant(variant.name)}
+                      aria-pressed={selectedVariantName === variant.name}
+                      className={`rounded-xl border p-4 text-left transition ${
+                        selectedVariantName === variant.name
+                          ? 'border-[#0A0A0A] bg-[#F8F9FA]'
+                          : 'border-[#E4E4E7] bg-white hover:border-zinc-400'
+                      }`}
                     >
                       <p className="font-bold text-[#0A0A0A]">{variant.name}</p>
                       <p className="mt-1 text-sm font-semibold">{formatVND(variant.priceVnd)}</p>
                       {variant.code && (
                         <p className="mt-1 text-xs text-zinc-600">Mã phiên bản: {variant.code}</p>
                       )}
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -172,9 +230,16 @@ export default function VehicleDetailsClient({ car }: VehicleDetailsClientProps)
                 <h3>Màu sắc</h3>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {colors.map((color) => (
-                    <div
+                    <button
+                      type="button"
                       key={color.code}
-                      className="flex items-center gap-3 rounded-xl border border-[#E4E4E7] bg-white p-3"
+                      onClick={() => updateColor(color.code)}
+                      aria-pressed={selectedColorCode === color.code}
+                      className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${
+                        selectedColorCode === color.code
+                          ? 'border-[#0A0A0A] bg-[#F8F9FA]'
+                          : 'border-[#E4E4E7] bg-white hover:border-zinc-400'
+                      }`}
                     >
                       <span
                         className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-zinc-300"
@@ -196,7 +261,7 @@ export default function VehicleDetailsClient({ car }: VehicleDetailsClientProps)
                             : 'Không phụ phí'}
                         </p>
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>

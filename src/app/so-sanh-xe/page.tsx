@@ -6,7 +6,8 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'So Sánh Thông Số Xe | VinFast OTC Hóc Môn',
-  description: 'Đối chiếu trực tiếp giá bán, động cơ, công suất, hộp số và kích thước của 2-3 mẫu xe.',
+  description:
+    'Đối chiếu giá bán, động cơ, công suất, quãng đường và các thông số có dữ liệu của 2-3 mẫu xe.',
 };
 
 export default async function SoSanhXePage() {

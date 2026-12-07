@@ -11,7 +11,7 @@ interface CompareCarsClientProps {
 
 interface SpecRow {
   label: string;
-  render: (car: Car) => string;
+  render: (car: Car) => string | undefined;
 }
 
 interface SpecGroup {
@@ -34,19 +34,50 @@ const SPEC_GROUPS: SpecGroup[] = [
   {
     groupTitle: 'Động cơ & Vận hành',
     rows: [
-      { label: 'Động cơ', render: (c) => c.specs.engine },
-      { label: 'Công suất cực đại', render: (c) => c.specs.power },
-      { label: 'Quãng đường lên tới', render: (c) => c.range || 'Đang cập nhật' },
+      { label: 'Động cơ', render: (c) => availableValue(c.specs.engine) },
+      { label: 'Hộp số', render: (c) => getSourceSpecification(c, 'hộp số') },
+      { label: 'Công suất cực đại', render: (c) => availableValue(c.specs.power) },
+      { label: 'Quãng đường lên tới', render: (c) => availableValue(c.range) },
     ],
   },
   {
     groupTitle: 'Kích thước & Không gian',
     rows: [
-      { label: 'Kích thước (DxRxC)', render: (c) => c.specs.dimensions },
+      { label: 'Kích thước (DxRxC)', render: (c) => availableValue(c.specs.dimensions) },
       { label: 'Số chỗ ngồi', render: (c) => `${c.specs.seats} chỗ` },
     ],
   },
 ];
+
+function availableValue(value: string | null | undefined): string | undefined {
+  const normalized = value?.trim().toLocaleLowerCase();
+  if (
+    !normalized ||
+    normalized.startsWith('đang cập nhật') ||
+    normalized.startsWith('chưa có dữ liệu') ||
+    normalized === '—' ||
+    normalized === '-'
+  ) {
+    return undefined;
+  }
+  return value ?? undefined;
+}
+
+function getSourceSpecification(car: Car, name: string): string | undefined {
+  const specification = Object.entries(car.vehicleData?.specifications || {}).find(
+    ([label]) => label.toLocaleLowerCase().includes(name.toLocaleLowerCase())
+  );
+  if (!specification) return undefined;
+
+  const values = Array.from(
+    new Set(
+      Object.values(specification[1])
+        .map((value) => availableValue(value))
+        .filter((value): value is string => Boolean(value))
+    )
+  );
+  return values.length > 0 ? values.join(' / ') : undefined;
+}
 
 export default function CompareCarsClient({ cars }: CompareCarsClientProps) {
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>(() => [
@@ -185,18 +216,27 @@ export default function CompareCarsClient({ cars }: CompareCarsClientProps) {
                       <td className="px-6 py-4 text-sm font-semibold text-zinc-600 align-middle">
                         {row.label}
                       </td>
-                      {slotCars.map((car, slot) => (
-                        <td
-                          key={`cell-${slot}-${row.label}`}
-                          className="px-6 py-4 text-sm font-medium text-[#0A0A0A] border-l border-[#E4E4E7] align-middle leading-relaxed"
-                        >
-                          {car ? (
-                            row.render(car)
-                          ) : (
-                            <span className="text-zinc-300 select-none">—</span>
-                          )}
-                        </td>
-                      ))}
+                      {slotCars.map((car, slot) => {
+                        const value = car ? row.render(car) : undefined;
+                        return (
+                          <td
+                            key={`cell-${slot}-${row.label}`}
+                            className="px-6 py-4 text-sm font-medium text-[#0A0A0A] border-l border-[#E4E4E7] align-middle leading-relaxed"
+                          >
+                            {value !== undefined ? (
+                              value
+                            ) : (
+                              <span
+                                className="select-none text-zinc-400"
+                                aria-disabled="true"
+                                title="Thông số này chưa có dữ liệu để so sánh"
+                              >
+                                Chưa có dữ liệu
+                              </span>
+                            )}
+                          </td>
+                        );
+                      })}
                     </tr>
                   ))}
                 </Fragment>
