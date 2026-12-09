@@ -16,7 +16,7 @@
   ],
   "vars": {
     "ADMIN_NOTIFY_EMAIL": "nguyencongdanhkun@gmail.com",
-    "BREVO_SENDER_EMAIL": "nguyencongdanh1407@gmail.com",
+    "BREVO_SENDER_EMAIL": "pgthinhvf4350@gmail.com",
     "NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME": "aadcpavw",
     "NEXT_PUBLIC_SITE_URL": "https://vinfastautohocmon.com"
   }
