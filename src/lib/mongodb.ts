@@ -2,16 +2,22 @@ import { MongoClient, ObjectId, type Db } from 'mongodb';
 import type { Booking, BookingStatus, Branch, Car, Post, Promotion } from '@/types';
 import { SEED_BRANCHES, SEED_CARS, SEED_POSTS } from '@/lib/seed-data';
 import { BUSINESS_INFO } from '@/lib/business';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
 
 declare global {
   // eslint-disable-next-line no-var
   var _mongoClientPromise: Promise<MongoClient> | undefined;
+
+  interface CloudflareEnv {
+    MONGODB_URI?: string;
+    MONGODB_DB_NAME?: string;
+  }
 }
 
-const DB_NAME = process.env.MONGODB_DB_NAME || 'dream_vehicle_vn';
-
 async function getDb(): Promise<Db | null> {
-  const uri = process.env.MONGODB_URI;
+  const cloudflareEnv =
+    process.env.NODE_ENV === 'production' ? getCloudflareContext().env : undefined;
+  const uri = process.env.MONGODB_URI || cloudflareEnv?.MONGODB_URI;
   if (!uri) return null;
 
   if (!globalThis._mongoClientPromise) {
@@ -20,7 +26,9 @@ async function getDb(): Promise<Db | null> {
   }
 
   const client = await globalThis._mongoClientPromise;
-  return client.db(DB_NAME);
+  const dbName =
+    process.env.MONGODB_DB_NAME || cloudflareEnv?.MONGODB_DB_NAME || 'dream_vehicle_vn';
+  return client.db(dbName);
 }
 
 function serializeDoc<T extends { _id?: unknown }>(doc: T): Omit<T, '_id'> & { _id?: string } {
@@ -179,6 +187,9 @@ export async function getBookings(): Promise<Booking[]> {
 export async function createBooking(booking: Omit<Booking, '_id'>): Promise<Booking> {
   const db = await getDb();
   if (!db) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('MONGODB_URI chưa được cấu hình. Không thể lưu lịch đặt xe.');
+    }
     // Allow form submission to still succeed gracefully in demo mode if DB is not connected yet
     return { ...booking, _id: `demo-${Date.now()}` };
   }
