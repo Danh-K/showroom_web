@@ -19,9 +19,11 @@ export default async function HomePage() {
     <div className="bg-[#F8F9FA]">
       {/* 1. Hero Banner */}
       <section className="hero-filter-section">
-        <video autoPlay muted loop playsInline className="hero-background">
-          <source src="/wallpaper.mp4" type="video/mp4" />
-        </video>
+        <img
+          src="/banner.jpg"
+          alt="Banner VinFast OTC Hóc Môn"
+          className="hero-background"
+        />
         <div className="hero-overlay" />
 
         <div className="hero-content">

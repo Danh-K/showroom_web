@@ -7,8 +7,6 @@ export const BUSINESS_INFO = {
   showroomName: 'Showroom & Xưởng Dịch Vụ VinFast OTC Hóc Môn',
   showroomAddress,
   legalAddress: '518 Đường Đặng Thúc Vịnh, Xã Đông Thạnh, Thành phố Hồ Chí Minh, Việt Nam',
-  hotline: '0823 758 768',
-  hotlineTel: 'tel:0823758768',
   salesPhone: '0984.698.651',
   salesPhoneTel: 'tel:0984698651',
   email: 'info@vinfasthocmon.com',

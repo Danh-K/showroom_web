@@ -20,12 +20,15 @@ export default function Navbar() {
 
   return (
     <header className="navbar">
-      <Link href="/" className="logo" onClick={() => setMobileOpen(false)}>
+      <Link href="/" className="logo shrink-0" onClick={() => setMobileOpen(false)}>
         <img
           src="/vinfast-otc-hoc-mon-logo.png"
           alt="Logo VinFast Ô tô Hóc Môn"
-          className="w-14 h-14 object-contain"
+          className="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0"
         />
+        <span className="text-sm sm:text-base lg:text-lg font-extrabold tracking-wide text-[#0A0A0A] uppercase whitespace-nowrap">
+          VINFAST OTC HÓC MÔN
+        </span>
       </Link>
 
       <button

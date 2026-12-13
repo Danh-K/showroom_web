@@ -46,10 +46,6 @@ export default function Footer() {
           <h3>Liên Hệ Showroom</h3>
           <div className="contact-info">
             <p>
-              <span>📞</span> Tổng đài:{' '}
-              <a href={BUSINESS_INFO.hotlineTel}>{BUSINESS_INFO.hotline}</a>
-            </p>
-            <p>
               <span>📞</span> Kinh doanh:{' '}
               <a href={BUSINESS_INFO.salesPhoneTel}>{BUSINESS_INFO.salesPhone}</a>
             </p>

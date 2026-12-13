@@ -59,9 +59,11 @@ export default function VehicleListClient({ cars, showHero = true }: VehicleList
     <>
       {showHero && (
         <section className="hero-filter-section">
-          <video autoPlay muted loop playsInline className="hero-background">
-            <source src="/wallpaper.mp4" type="video/mp4" />
-          </video>
+          <img
+            src="/banner.jpg"
+            alt="Banner VinFast OTC Hóc Môn"
+            className="hero-background"
+          />
           <div className="hero-overlay" />
 
           <div className="hero-content">

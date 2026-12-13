@@ -22,13 +22,7 @@ export default async function LienHePage() {
         </p>
       </header>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-gray-200">
-          <div className="text-sm text-gray-500">Hotline Tổng đài</div>
-          <a href={BUSINESS_INFO.hotlineTel} className="text-xl font-bold text-gray-900 mt-1 block">
-            {BUSINESS_INFO.hotline}
-          </a>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-gray-200">
           <div className="text-sm text-gray-500">Hotline Kinh Doanh</div>
           <a href={BUSINESS_INFO.salesPhoneTel} className="text-xl font-bold text-gray-900 mt-1 block">

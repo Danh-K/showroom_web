@@ -74,10 +74,6 @@ export default async function XuongDichVuPage() {
               📞 Hotline kinh doanh:{' '}
               <a href={BUSINESS_INFO.salesPhoneTel}>{branch.hotline}</a>
             </p>
-            <p className="text-sm text-gray-600">
-              Tổng đài:{' '}
-              <a href={BUSINESS_INFO.hotlineTel}>{BUSINESS_INFO.hotline}</a>
-            </p>
             <p className="text-sm text-gray-600">🕒 {branch.workingHours}</p>
             {branch.mapEmbedUrl && (
               <>
